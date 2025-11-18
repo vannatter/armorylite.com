@@ -1,9 +1,19 @@
-#OS junk files
-[Tt]humbs.db
-*.DS_Store
-*.settings
+################################################################################
+# Armory Lite - .gitignore
+################################################################################
+
+# ============================================================================
+# Environment & Configuration
+# ============================================================================
+.env
+.env.local
+.env.*.local
 /app/config/config.php
 /app/config/database.php
+
+# ============================================================================
+# Application Directories
+# ============================================================================
 /app/tmp
 /app/tmp/*
 /app/webroot/img/icons
@@ -16,8 +26,164 @@
 /app/webroot/js/packed/*
 /app/webroot/css/packed
 /app/webroot/css/packed/*
+/app/webroot/dist
 /plugins
 /vendors
-._*
+
+# ============================================================================
+# Composer
+# ============================================================================
+/vendor/
+composer.lock
+composer.phar
+
+# ============================================================================
+# Node.js & NPM
+# ============================================================================
+node_modules/
+npm-debug.log
+yarn-error.log
+yarn.lock
+package-lock.json
+.npm
+.yarn-integrity
+
+# Build artifacts
+dist/
+build/
+*.bundle.js
+*.bundle.css
+
+# ============================================================================
+# Docker
+# ============================================================================
+.docker/
+docker-compose.override.yml
+
+# ============================================================================
+# IDE & Editors
+# ============================================================================
+# PhpStorm / IntelliJ IDEA
 .idea/
 .idea/*
+*.iml
+*.iws
+*.ipr
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# Eclipse
+.project
+.buildpath
+.settings/
+*.settings
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+
+# NetBeans
+nbproject/
+
+# ============================================================================
+# Operating System
+# ============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+.Trash-*
+
+# ============================================================================
+# Logs & Databases
+# ============================================================================
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Application logs
+/app/tmp/logs/*
+!/app/tmp/logs/.gitkeep
+
+# ============================================================================
+# Cache & Temporary Files
+# ============================================================================
+/app/tmp/cache/*
+!/app/tmp/cache/.gitkeep
+/app/tmp/sessions/*
+!/app/tmp/sessions/.gitkeep
+/app/tmp/tests/*
+!/app/tmp/tests/.gitkeep
+
+*.cache
+*.bak
+*.backup
+*.tmp
+*.temp
+
+# ============================================================================
+# Security & Credentials
+# ============================================================================
+*.pem
+*.key
+*.crt
+*.p12
+credentials.json
+secrets.json
+
+# ============================================================================
+# Testing
+# ============================================================================
+/phpunit.xml
+/coverage/
+.phpunit.result.cache
+
+# ============================================================================
+# Build Tools
+# ============================================================================
+.sass-cache/
+*.css.map
+*.js.map
+
+# Webpack
+.webpack/
+webpack-stats.json
+
+# ============================================================================
+# Version Control
+# ============================================================================
+*.orig
+*.rej
+.git-rewrite/
+
+# ============================================================================
+# Other
+# ============================================================================
+TODO
+NOTES
+.htaccess.backup
