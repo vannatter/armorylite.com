@@ -1,0 +1,85 @@
+{
+    "name": "armorylite/armorylite",
+    "description": "World of Warcraft character profile viewer - Armory alternative",
+    "type": "project",
+    "keywords": ["warcraft", "wow", "armory", "character", "profile", "cakephp"],
+    "license": "proprietary",
+    "require": {
+        "php": ">=5.6.0",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-gd": "*",
+        "ext-zlib": "*",
+        "vlucas/phpdotenv": "^2.6",
+        "guzzlehttp/guzzle": "^6.5",
+        "monolog/monolog": "^1.27"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^5.7",
+        "squizlabs/php_codesniffer": "^3.7",
+        "phpmd/phpmd": "^2.13"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "files": [
+            "app/config/bootstrap.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"if (!file_exists('.env')) { copy('.env.example', '.env'); echo 'Created .env file from .env.example\\n'; }\"",
+            "@php -r \"if (!file_exists('app/config/config.php')) { copy('app/config/config.php-default', 'app/config/config.php'); echo 'Created config.php\\n'; }\"",
+            "@php -r \"if (!file_exists('app/config/database.php')) { copy('app/config/database.php-default', 'app/config/database.php'); echo 'Created database.php\\n'; }\""
+        ],
+        "post-update-cmd": [
+            "@clear-cache"
+        ],
+        "clear-cache": [
+            "@php -r \"echo 'Clearing cache...\\n';\"",
+            "rm -rf app/tmp/cache/models/*",
+            "rm -rf app/tmp/cache/persistent/*",
+            "rm -rf app/tmp/cache/views/*",
+            "@php -r \"echo 'Cache cleared!\\n';\""
+        ],
+        "setup": [
+            "@composer install",
+            "@check-permissions",
+            "@php -r \"echo '\\nSetup complete! Please configure your .env file.\\n';\""
+        ],
+        "check-permissions": [
+            "@php -r \"$dirs = ['app/tmp/cache/models', 'app/tmp/cache/persistent', 'app/tmp/cache/views', 'app/tmp/logs', 'app/tmp/sessions', 'app/tmp/tests']; foreach ($dirs as \\$dir) { if (!is_dir(\\$dir)) { mkdir(\\$dir, 0755, true); echo \\\"Created: \\$dir\\\\n\\\"; } if (!is_writable(\\$dir)) { echo \\\"WARNING: \\$dir is not writable!\\\\n\\\"; } }\""
+        ],
+        "test": [
+            "phpunit"
+        ],
+        "lint": [
+            "phpcs --standard=PSR2 app/"
+        ],
+        "lint-fix": [
+            "phpcbf --standard=PSR2 app/"
+        ],
+        "analyze": [
+            "phpmd app/ text cleancode,codesize,controversial,design,naming,unusedcode"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform": {
+            "php": "5.6.0"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

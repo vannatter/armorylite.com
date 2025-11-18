@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  # PHP Application with Apache
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: armorylite_app
+    restart: unless-stopped
+    ports:
+      - "${HOST_WEB_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/apache/vhost.conf:/etc/apache2/sites-available/000-default.conf
+      - ./app/tmp:/var/www/html/app/tmp
+      - ./app/webroot/img/icons:/var/www/html/app/webroot/img/icons
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html/app/webroot
+      - PHP_MEMORY_LIMIT=${PHP_MEMORY_LIMIT:-256M}
+      - PHP_UPLOAD_MAX_FILESIZE=${PHP_UPLOAD_MAX_FILESIZE:-10M}
+      - PHP_POST_MAX_SIZE=${PHP_POST_MAX_SIZE:-10M}
+      - TZ=${TZ:-America/New_York}
+    depends_on:
+      - db
+      - redis
+    networks:
+      - armorylite_network
+
+  # MySQL Database
+  db:
+    image: mysql:5.7
+    container_name: armorylite_db
+    restart: unless-stopped
+    ports:
+      - "${HOST_MYSQL_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-root}
+      MYSQL_DATABASE: ${DB_NAME:-armorylite}
+      MYSQL_USER: ${DB_USER:-armorylite_user}
+      MYSQL_PASSWORD: ${DB_PASS:-armorylite_pass}
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    networks:
+      - armorylite_network
+    command: --default-authentication-plugin=mysql_native_password
+
+  # Redis Cache (optional but recommended)
+  redis:
+    image: redis:7-alpine
+    container_name: armorylite_redis
+    restart: unless-stopped
+    ports:
+      - "${HOST_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - armorylite_network
+    command: redis-server --appendonly yes
+
+  # phpMyAdmin (development only)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: armorylite_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: ${DB_USER:-armorylite_user}
+      PMA_PASSWORD: ${DB_PASS:-armorylite_pass}
+      UPLOAD_LIMIT: 50M
+    depends_on:
+      - db
+    networks:
+      - armorylite_network
+    profiles:
+      - dev
+
+  # Node.js for frontend build tools (optional)
+  node:
+    image: node:18-alpine
+    container_name: armorylite_node
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npm run watch"
+    networks:
+      - armorylite_network
+    profiles:
+      - dev
+
+networks:
+  armorylite_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
